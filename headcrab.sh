@@ -52,6 +52,18 @@
         OS_ID=${ID:-}
         OS_ID_LIKE=${ID_LIKE:-}
     }
+
+	whatarch(){
+        local arch
+        arch=$(uname -m)
+
+        if [ "$arch" = "x86_64" ]; then
+            export SLSARCH="x86_64"
+        else [ "$arch" = "aarch64" ]
+            export SLSARCH="AArch64"
+        fi
+    }
+    whatarch
 	
 	anatasecheck(){
         read_os_release
@@ -797,7 +809,7 @@
                 "https://github.com/AceSLS/SLSsteam/releases/latest" 2>/dev/null)
             TAG="${TAG##*/}"
             wget -O SLSsteam-Any.7z \
-                "https://runn.i.ng/AceSLS/SLSsteam/releases/download/$TAG/SLSsteam-Any-release.7z" &> /dev/null
+                "https://runn.i.ng/AceSLS/SLSsteam/releases/download/$TAG/SLSsteam-$SLSARCH-Any-release.7z" &> /dev/null
         }
 		
 		downloadnetsock(){
