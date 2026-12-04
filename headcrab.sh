@@ -889,7 +889,7 @@
 			flatpak --user make-current --arch=x86_64 org.cloudredirect.CloudRedirect linux-steamrt64
 			rm cloudredirect.flatpak
 		    update-desktop-database
-		wget -O cloud_redirect.so $CLoudRedirectLib &> /dev/null
+		wget -O cloud_redirect.so $CloudRedirectLib &> /dev/null
         wget -O cloud_redirect_cli "$CloudRedirectCLI" &> /dev/null
 		chmod 777 cloud_redirect_cli
         echo "Open Cloud Redirect App To Verify The Deployment"
