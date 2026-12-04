@@ -29,8 +29,8 @@
 	Headcrab_Flatpak="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_flatpak.sh"
     Headcrab_Flatpak_CR="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_flatpak.sh"
 	Headcrab_Client="https://runn.i.ng//Deadboy666/SteamTracking/refs/heads/master/ClientExtracted/steam.sh"
-	CloudRedirectLib="https://runn.i.ng/The-J-01/cloudredirect/releases/download/v2.6.6-linux64.7/cloudredirect.so"
-	CloudRedirectCLI="https://runn.i.ng/The-J-01/cloudredirect/releases/download/v2.6.6-linux64.7/cloud_redirect_cli"
+	#CloudRedirectLib="https://runn.i.ng/The-J-01/cloudredirect/releases/download/v2.6.6-linux64.7/cloudredirect.so"
+	#CloudRedirectCLI="https://runn.i.ng/The-J-01/cloudredirect/releases/download/v2.6.6-linux64.7/cloud_redirect_cli"
 	CloudRedirect64="https://runn.i.ng/The-J-01/cloudredirect/releases/download/v2.6.6-linux64.7/CloudRedirect-2.6.6-linux-steamrt64-preview7.flatpak"
     dgsc="https://github.com/Deadboy666/h3adcr-b-modul3s/raw/refs/heads/main/dgsc"
     dlm="https://github.com/Deadboy666/h3adcr-b-modul3s/raw/refs/heads/main/dlm"
@@ -889,10 +889,11 @@
 			flatpak --user make-current --arch=x86_64 org.cloudredirect.CloudRedirect linux-steamrt64
 			rm cloudredirect.flatpak
 		    update-desktop-database
-        wget -O cloud_redirect.so "$CloudRedirectLib" &> /dev/null
-		wget -O cloud_redirect_cli "$CloudRedirectCLI" &> /dev/null
-		chmod 777 cloud_redirect_cli
-        echo "Open The CloudRedirect App To Check If Deployed"
+        ##wget -O cloud_redirect_cli "$CloudRedirectCLI" &> /dev/null
+		#chmod 777 cloud_redirect_cli
+        echo "Deploy latest in the App"
+		echo "Note for the dev of the fork"
+		echo "make sure your libs and binary matches your flatpak"
       else
         echo "User Is Not Using Cloud Redirect Skipping.."
       fi
