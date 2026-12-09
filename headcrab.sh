@@ -33,9 +33,7 @@
 	Headcrab_Client="https://runn.i.ng//Deadboy666/SteamTracking/refs/heads/master/ClientExtracted/steam.sh"
 	CloudRedirectLib="https://runn.i.ng/crghofficial/cloudredirect/releases/download/v2.6.5/cloud_redirect.so"
 	CloudRedirectCLI="https://runn.i.ng/crghofficial/cloudredirect/releases/download/v2.6.5/cloud_redirect_cli"
-	netsock="https://runn.i.ng/yesyes0649/steamnetsock-patch/releases/download/latest/fix.so"
-    dgsc="https://github.com/Deadboy666/h3adcr-b-modul3s/raw/refs/heads/main/dgsc"
-    dlm="https://github.com/Deadboy666/h3adcr-b-modul3s/raw/refs/heads/main/dlm"
+	netsock="https://runn.i.ng/yesyes0649/steamnetsock-patch/releases/download/latest/fix.so" # This will need fixed by the time its merged in main currently netsock is x86_64 so the lib will fail on aarch64 installs
 	cloudredirect="https://runn.i.ng/crghofficial/cloudredirect/blob/gh-pages/cloudredirect.flatpakrepo"
     flathub="https://dl.flathub.org/repo/flathub.flatpakrepo"
     Sources="https://cdn.jsdelivr.net/gh/Deadboy666/h3adcr-b-modul3s@refs/heads/main/stable-sources.txt"
@@ -551,54 +549,11 @@
 	    fi
 	        echo "Client Manifest Downloaded"
     }
-    
-    download_dgsc(){
-        mkdir -p "$Headcrab_Downgrader_Path"
-        cd "$Headcrab_Downgrader_Path/"
-        if [ -f "$Headcrab_Downgrader_Path/dgsc" ]; then
-            echo "Headcrab_dgsc Downloaded Already."
-        else
-            echo "Downloading Headcrab_dgsc.."
-            wget "$dgsc" &> /dev/null
-            chmod +x dgsc
-        fi
-          echo "" &> /dev/null
-        }
-        
-        download_dlm(){
-        mkdir -p "$Headcrab_Downgrader_Path"
-        cd "$Headcrab_Downgrader_Path/"
-        if [ -f "$Headcrab_Downgrader_Path/dlm" ]; then
-            echo "Headcrab_dlm Downloaded Already."
-        else
-            echo "Downloading Headcrab_dlm.."
-            wget "$dlm" &> /dev/null
-            chmod +x dlm
-        fi
-          echo "" &> /dev/null
-        }
-        
-        dlm(){
-        download_dlm
-        echo "Running Fetching Client Update Headcrab_dlm.."
-        wheresteampackage
-        "$Headcrab_Downgrader_Path"/dlm --input-file sources.txt --max-concurrent 16
-        echo "Headcrab_dlm Fetched Client Update"
-        }
-        
-    dgsc(){
-        download_dgsc
-        echo "Running Headcrab_dgsc.."
-        wheresteampackage
-        "$Headcrab_Downgrader_Path"/dgsc --port 1666 --silent & sleep 1s "$@"
-        }
-        
+                 
     prepdowngrade(){
         wheresteamcfg
         wheresteampackage
-        #wget -O sources.txt "$Sources" &> /dev/null
         DownloadClientManifest
-		#dlm
         }
         
 clientinstall(){
@@ -813,26 +768,21 @@ clientinstall(){
             
     overideupdate(){
         echo "the headcrab latches on the steam process.."
-		killall dgsc | true
         if steamoscheck; then
             echo "Steamos Detected"
             createsteamcfg
-            #dgsc
             echo "Headcrab Connecting to The Updater.."
            export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
 		elif bazzitecheck; then
 			echo "Bazzite Detected"
             createsteamcfg
-            #dgsc
             echo "Headcrab Connecting to The Updater.."
            export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
         else
             createsteamcfg
-            #dgsc
             echo "Headcrab Connecting to The Updater.."
             export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
         fi
-            #killall dgsc
             echo "Compatible Update Applied Via Headcrab_dgsc"
             }
             
