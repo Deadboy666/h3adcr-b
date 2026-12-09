@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
 
-    #Headcrab Compatibile Client Version
-    HeadcrabCompatibleClientVer=1794536281
+   #Headcrab Compatibile Client Versions
+    Headcrab_x86_64_Ver=1794536281
+    Headcrab_Aarch64_Ver=1792618285
     
     #Paths
     SCRIPT_DIR="$(dirname "$(realpath "$0")")"
@@ -51,6 +52,33 @@
         done
         OS_ID=${ID:-}
         OS_ID_LIKE=${ID_LIKE:-}
+    }
+
+	whatarch(){
+        local arch
+        arch=$(uname -m)
+        if [ "$arch" = "x86_64" ]; then
+            export SLSARCH="x86_64"
+        else [ "$arch" = "aarch64" ]
+            export SLSARCH="AArch64"
+        fi
+    }
+    whatarch
+
+	checkcompatver() {
+        local arch
+        arch=$(uname -m)
+        if [ "$arch" = "x86_64" ]; then
+            export HeadcrabCompatibleClientVer="$Headcrab_x86_64_Ver"
+        else [ "$arch" = "aarch64" ]
+            export HeadcrabCompatibleClientVer="$Headcrab_Aarch64_Ver"
+        fi
+    }
+    checkcompatver
+	
+	armadacheck(){
+        read_os_release
+        [ "$OS_ID" = "armada" ]
     }
 	
 	anatasecheck(){
@@ -229,6 +257,8 @@
             BazziteClientCheck
 		elif anatasecheck; then
             AnataseClientCheck
+        elif armadacheck; then
+            ArmadaClientCheck
 		elif cachyoscheck; then
 			CachyClientCheck
 		elif voidcheck; then
@@ -797,7 +827,7 @@
                 "https://github.com/AceSLS/SLSsteam/releases/latest" 2>/dev/null)
             TAG="${TAG##*/}"
             wget -O SLSsteam-Any.7z \
-                "https://runn.i.ng/AceSLS/SLSsteam/releases/download/$TAG/SLSsteam-Any-release.7z" &> /dev/null
+                "https://runn.i.ng/AceSLS/SLSsteam/releases/download/$TAG/SLSsteam-$SLSARCH-Any-release.7z" &> /dev/null
         }
 		
 		downloadnetsock(){
