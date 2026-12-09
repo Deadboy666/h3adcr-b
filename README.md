@@ -22,7 +22,7 @@ Headcrab is a rootless Steam client compatibility helper
   - Flatpak Installs (Same but in a container)
   - Handheld/HTPC Installs (ex. `SteamOS`, `CachyOS-Handheld`, `Chimera`, `Bazzite`,`Nobara`,`Anatase`)
   ## Aarch64 Clients
-  - ArmadaOS
+  - ArmadaOS (more will be added later on)
 
  ## Distro's Supported By h3adcr-b.
    * Fedora Based Distros
