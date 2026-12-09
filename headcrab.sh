@@ -25,6 +25,7 @@
     #Headcrab_Downgrade_URL="http://web.archive.org/web/20261006145653if_/media.steampowered.com/client/"
 	LinuxClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamrt64"
     DeckClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_steamrt64"
+	Aarch64ClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_linuxarm64"
 	Headcrab_Native="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_native.sh"
     Headcrab_Native_CR="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_native.sh"
 	Headcrab_Flatpak="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_flatpak.sh"
@@ -509,12 +510,26 @@
 			echo "" &> /dev/null
         }
 		
+	ArmadaWatMani(){
+        wheresteampackage
+        if [ -f "steam_client_steamdeck_stable_linuxarm64.installed" ]; then
+            echo "Headcrab Downloading Armada Client Manifest"
+            wget -O steam_client_steamdeck_stable_linuxarm64.manifest "$Aarch64ClientManifest" &> /dev/null
+        else
+            echo "Headcrab Downloading Armada Client Manifest"
+            wget -O steam_client_steamdeck_stable_linuxarm64.manifest "$Aarch64ClientManifest" &> /dev/null
+        fi
+			echo "" &> /dev/null
+        }
+		
     DownloadClientManifest(){
 	    if steamoscheck; then
 	        echo "Headcrab Downloading Steamos Client Manifest.."
 	        wget -O steam_client_steamdeck_stable_steamrt64.manifest "$DeckClientManifest" &> /dev/null
 		elif bazzitecheck; then
 			TrashiteWatMani
+        elif armadacheck; then
+            ArmadaWatMani
 		elif anatasecheck; then
             AnataseWatMani
 		elif cachyoscheck; then
@@ -575,7 +590,7 @@
 		#dlm
         }
         
-    clientinstall(){
+   clientinstall(){
         echo "the headcrab latches on the steam process.."
 		createsteamcfg
         if steamoscheck; then
@@ -1023,6 +1038,7 @@ EOF
             crinstall
             echo "Checking Conditions.."
             echo "=================================================="
+			echo "HeadcrabClientInstall: $SLSARCH"
             editconfig
             patchsteam
             echo "BlockedClientUpdates: Enabled"
