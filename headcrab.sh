@@ -22,7 +22,6 @@
 	
 	#URL'S
 	Headcrab_Downgrade_URL="http://localhost:1666/"
-    #Headcrab_Downgrade_URL="http://web.archive.org/web/20261006145653if_/media.steampowered.com/client/"
 	LinuxClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamrt64"
     DeckClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_steamrt64"
 	Aarch64ClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_linuxarm64"
@@ -198,7 +197,7 @@
         fi
         echo "SteamClientType: Anatase"
     }
-
+	
 	CachyClientCheck(){
         if [ -f "steam_client_steamdeck_stable_steamrt64.manifest" ]; then
             versionnumber=$(grep '"version"' steam_client_steamdeck_stable_steamrt64.manifest | awk -F'"' '{print $4}')
@@ -225,6 +224,17 @@
             echo "SteamClientChannel: Beta"
         fi
             echo "SteamClientType: Flatpak"
+        }
+	
+	ArmadaClientCheck(){
+        if [ -f "steam_client_steamdeck_stable_linuxarm64.manifest" ]; then
+            versionnumber=$(grep '"version"' steam_client_steamdeck_stable_linuxarm64.manifest | awk -F'"' '{print $4}')
+            echo "SteamClientChannel: Stable"
+        else
+            versionnumber=$(grep '"version"' steam_client_steamdeck_publicbeta_linuxarm64.manifest | awk -F'"' '{print $4}')
+            echo "SteamClientChannel: Beta"
+        fi
+            echo "SteamClientType: ArmadaOS"
         }
 
     NativeClientCheck(){
@@ -590,7 +600,7 @@
 		#dlm
         }
         
-   clientinstall(){
+clientinstall(){
         echo "the headcrab latches on the steam process.."
 		createsteamcfg
         if steamoscheck; then
@@ -621,6 +631,7 @@
         fi
             echo "" &> /dev/null
             }
+
         
     clientdowngrade(){
         prepdowngrade
@@ -912,16 +923,14 @@
         whereCR_Install
 		 echo "Installing Cloud Redirect App"
 		    flatpak remote-delete --user cloudredirect --force
-		    flatpak remote-add --user --if-not-exists cloudredirect $cloudredirect
 		    flatpak remote-add --user --if-not-exists flathub $flathub
 		    flatpak --user update --appstream --noninteractive
 		    flatpak install --user flathub org.kde.Platform//6.10 --assumeyes --noninteractive
-		    flatpak install --user --reinstall org.cloudredirect.CloudRedirect --assumeyes --noninteractive
 		    update-desktop-database
-        wget -O cloud_redirect.so "$CloudRedirectLib" &> /dev/null
-		wget -O cloud_redirect_cli "$CloudRedirectCLI" &> /dev/null
-		chmod 777 cloud_redirect_cli
-        echo "Latest Cloud Redirect Library Downloaded"
+        #wget -O cloud_redirect.so "$CloudRedirectLib" &> /dev/null
+		#wget -O cloud_redirect_cli "$CloudRedirectCLI" &> /dev/null
+		#chmod 777 cloud_redirect_cli
+        #echo "Latest Cloud Redirect Library Downloaded"
       else
         echo "User Is Not Using Cloud Redirect Skipping.."
       fi
@@ -966,10 +975,13 @@ EOF
     patchsteam(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                 patchflatpaksteam
+        elif armadacheck; then
+            patcharmadasteam
         else
                 patchlocalsteam
         fi
         }
+
         
     checkcrsteam(){
       if crconfigcheck; then
@@ -1014,6 +1026,34 @@ EOF
 			chmod +x client.sh
             echo "SLSSteamInstallType: Flatpak"
         }
+	  
+	  patcharmadasteam(){
+        if [-f "~/.config/gamescope-session-plus/sessions.d/steam" ]; then
+            echo "Wrapper Exists Skipping Creation.."
+        else
+        mkdir -p ~/.config/gamescope-session-plus/sessions.d && cat > ~/.config/gamescope-session-plus/sessions.d/steam <<'EOF'
+export LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
+EOF
+        fi
+    mkdir -p ~/.local/bin && cat > ~/.local/bin/steam <<'EOF'
+    #!/usr/bin/bash
+    export 
+    LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
+    exec /usr/libexec/armada/launch-steam --desktop "$@"
+EOF
+    chmod +x ~/.local/bin/steam
+    mkdir -p ~/.local/share/applications && cat > ~/.local/share/applications/steam.desktop <<'EOF'
+    [Desktop Entry]
+    Type=Application
+    Name=Steam
+    Exec=env LD_AUDIT=/var/home/armada/.local/share/SLSsteam/SLSsteam.so /usr/libexec/armada/launch-steam --desktop %U
+    Icon=steam
+    Terminal=false
+    Categories=Game;
+    MimeType=x-scheme-handler/steam;
+    StartupWMClass=steam
+EOF
+    }
 
     patchlocalsteam(){
         cd "$SteamInstallDir/"
@@ -1038,7 +1078,7 @@ EOF
             crinstall
             echo "Checking Conditions.."
             echo "=================================================="
-			echo "HeadcrabClientInstall: $SLSARCH"
+			echo "HeadcrabClient: $SLSARCH"
             editconfig
             patchsteam
             echo "BlockedClientUpdates: Enabled"
