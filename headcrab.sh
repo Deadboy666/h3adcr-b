@@ -33,7 +33,8 @@
 	Headcrab_Client="https://runn.i.ng//Deadboy666/SteamTracking/refs/heads/master/ClientExtracted/steam.sh"
 	CloudRedirectLib="https://runn.i.ng/crghofficial/cloudredirect/releases/download/v2.6.5/cloud_redirect.so"
 	CloudRedirectCLI="https://runn.i.ng/crghofficial/cloudredirect/releases/download/v2.6.5/cloud_redirect_cli"
-	netsock="https://runn.i.ng/yesyes0649/steamnetsock-patch/releases/download/latest/fix.so" # This will need fixed by the time its merged in main currently netsock is x86_64 so the lib will fail on aarch64 installs
+	netsockx86_64="https://runn.i.ng/yesyes0649/steamnetsock-patch/releases/download/latest/fix.so" 
+	#netsockaarch64="placeholder" # This will need fixed by the time its merged in main currently netsock is x86_64 so the lib will fail on aarch64 installs
 	cloudredirect="https://runn.i.ng/crghofficial/cloudredirect/blob/gh-pages/cloudredirect.flatpakrepo"
     flathub="https://dl.flathub.org/repo/flathub.flatpakrepo"
     Sources="https://cdn.jsdelivr.net/gh/Deadboy666/h3adcr-b-modul3s@refs/heads/main/stable-sources.txt"
@@ -815,13 +816,19 @@ clientinstall(){
         }
 		
 		downloadnetsock(){
+			local arch
+            arch=$(uname -m)
+		if [ "$arch" = "x86_64" ]; then
             echo "Downloading Latest Netsock Lib.."
             mkdir -p ~/.config/SLSsteam/tools/netsock
             cd ~/.config/SLSsteam/tools/netsock
             wget -O netsock.so \
-                "$netsock" &> /dev/null
+                "$netsockx86_64" &> /dev/null
                 echo "Downloaded Latest Netsock Lib."
 				cd "$SCRIPT_DIR"/
+		else [ "$arch" = "aarch64" ]
+			echo "Skipping Netsock Installation Incompatibile Architecture Detected"
+		fi
         }
     
     export_sls(){
