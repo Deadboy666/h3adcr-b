@@ -839,6 +839,7 @@ clientinstall(){
 				cd "$SCRIPT_DIR"/
 		else [ "$arch" = "aarch64" ]
 			echo "Skipping Netsock Installation Incompatibile Architecture Detected"
+			cd "$SCRIPT_DIR"/
 		fi
         }
     
