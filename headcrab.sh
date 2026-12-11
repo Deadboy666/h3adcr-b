@@ -36,7 +36,7 @@ EOF
 	LinuxClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamrt64"
     DeckClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_steamrt64"
 	Aarch64ClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_linuxarm64"
-	Aarch64SLSsteam="https://cdn.discordapp.com/attachments/1531306331192037517/1577786677148123188/SLSsteam-AArch64-Any-release.7z?ex=6b1a6599&is=6b191419&hm=870503e65a36026b33731c8097d138a00008f40e858a099e5c723f4a8e20532a&"
+	Aarch64SLSsteam="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/raw/refs/heads/testing/SLSsteam-AArch64-Any-release.7z"
 	Headcrab_Native="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_native.sh"
     Headcrab_Native_CR="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_native.sh"
 	Headcrab_Flatpak="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_flatpak.sh"
