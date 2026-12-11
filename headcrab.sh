@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 
-
+	headcrab_logo(){
+	  cat << 'EOF'
+ _     _____           _                _     
+| |__ |___ /  __ _  __| | ___ _ __     | |__  
+| '_ \  |_ \ / _` |/ _` |/ __| '__|____| '_ \ 
+| | | |___) | (_| | (_| | (__| | |_____| |_) |
+|_| |_|____/ \__,_|\__,_|\___|_|       |_.__/ 
+Rootless Steam Compatibity Layer for SLSsteam
+EOF
+}                                            
    #Headcrab Compatibile Client Versions
     Headcrab_x86_64_Ver=1794536281
     Headcrab_Aarch64_Ver=1792618285
@@ -1052,6 +1061,7 @@ EOF
             }
 
     main(){
+		headcrab_logo
         preinstallchecks
 		SetupHeadcrab_Updater
         checkforsteamcfg
