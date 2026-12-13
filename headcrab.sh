@@ -24,11 +24,11 @@
     #Headcrab_Downgrade_URL="http://web.archive.org/web/20261006145653if_/media.steampowered.com/client/"
 	LinuxClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamrt64"
     DeckClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_steamrt64"
-	Headcrab_Native="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_native.sh"
-    Headcrab_Native_CR="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_native.sh"
-	Headcrab_Flatpak="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_flatpak.sh"
-    Headcrab_Flatpak_CR="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_flatpak.sh"
-	Headcrab_Client="https://runn.i.ng//Deadboy666/SteamTracking/refs/heads/master/ClientExtracted/steam.sh"
+	Headcrab_Native="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_native.sh"
+    Headcrab_Native_CR="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_native.sh"
+	Headcrab_Flatpak="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_flatpak.sh"
+    Headcrab_Flatpak_CR="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_flatpak.sh"
+	Headcrab_Client="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/master/ClientExtracted/steam.sh"
 	CloudRedirectLib="https://runn.i.ng/The-J-01/cloudredirect/releases/download/v2.6.6-linux64.10/cloud_redirect.so"
 	CloudRedirectCLI="https://runn.i.ng/The-J-01/cloudredirect/releases/download/v2.6.6-linux64.10/cloud_redirect_cli"
 	CloudRedirect64="https://runn.i.ng/The-J-01/cloudredirect/releases/download/v2.6.6-linux64.10/CloudRedirect-2.6.6-linux-steamrt64-preview10.flatpak"
@@ -38,8 +38,8 @@
 	#cloudredirect="https://runn.i.ng/crghofficial/cloudredirect/blob/gh-pages/cloudredirect.flatpakrepo"
     flathub="https://dl.flathub.org/repo/flathub.flatpakrepo"
     Sources="https://cdn.jsdelivr.net/gh/Deadboy666/h3adcr-b-modul3s@refs/heads/main/stable-sources.txt"
-	Headcrab_Updater="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab.desktop"
-	Headcrab_Icon="https://runn.i.ng//Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab.png"
+	Headcrab_Updater="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab.desktop"
+	Headcrab_Icon="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab.png"
 	
     read_os_release(){
         local f
