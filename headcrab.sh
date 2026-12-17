@@ -1,9 +1,20 @@
 #!/usr/bin/env bash
 
+	headcrab_logo(){
+	  cat << 'EOF'
 
-    #Headcrab Compatibile Client Version
-    HeadcrabCompatibleClientVer=1794536281
-
+ _     _____           _                _     
+| |__ |___ /  __ _  __| | ___ _ __     | |__  
+| '_ \  |_ \ / _` |/ _` |/ __| '__|____| '_ \ 
+| | | |___) | (_| | (_| | (__| | |_____| |_) |
+|_| |_|____/ \__,_|\__,_|\___|_|       |_.__/ 
+Rootless Steam Compatibity Layer for SLSsteam
+EOF
+}                                            
+   #Headcrab Compatibile Client Versions
+    Headcrab_x86_64_Ver=1797451042
+    Headcrab_Aarch64_Ver=1797451042
+    
     #Paths
     SCRIPT_DIR="$(dirname "$(realpath "$0")")"
 	ApplicationDirectory="$HOME/.local/share/applications"
@@ -18,12 +29,13 @@
     SLSsteamConfigDir="$HOME/.config/SLSsteam"
     InstallDir="$SCRIPT_DIR/SLSsteam_Download/bin"
     Headcrab_Downgrader_Path="$HOME/.headcrab"
-
+	
 	#URL'S
 	Headcrab_Downgrade_URL="http://localhost:1666/"
-    #Headcrab_Downgrade_URL="http://web.archive.org/web/20261006145653if_/media.steampowered.com/client/"
 	LinuxClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamrt64"
     DeckClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_steamrt64"
+	Aarch64ClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_linuxarm64"
+	Aarch64SLSsteam="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/raw/refs/heads/testing/SLSsteam-AArch64-Any-release.7z"
 	Headcrab_Native="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_native.sh"
     Headcrab_Native_CR="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_native.sh"
 	Headcrab_Flatpak="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_flatpak.sh"
@@ -31,15 +43,14 @@
 	Headcrab_Client="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/master/ClientExtracted/steam.sh"
 	CloudRedirectLib="https://runn.i.ng/crghofficial/cloudredirect/releases/download/v2.6.5/cloud_redirect.so"
 	CloudRedirectCLI="https://runn.i.ng/crghofficial/cloudredirect/releases/download/v2.6.5/cloud_redirect_cli"
-	netsock="https://runn.i.ng/yesyes0649/steamnetsock-patch/releases/download/latest/fix.so"
-    dgsc="https://github.com/Deadboy666/h3adcr-b-modul3s/raw/refs/heads/main/dgsc"
-    dlm="https://github.com/Deadboy666/h3adcr-b-modul3s/raw/refs/heads/main/dlm"
+	netsockx86_64="https://runn.i.ng/yesyes0649/steamnetsock-patch/releases/download/latest/fix.so" 
+	#netsockaarch64="placeholder" # This will need fixed by the time its merged in main currently netsock is x86_64 so the lib will fail on aarch64 installs
 	cloudredirect="https://runn.i.ng/crghofficial/cloudredirect/blob/gh-pages/cloudredirect.flatpakrepo"
     flathub="https://dl.flathub.org/repo/flathub.flatpakrepo"
     Sources="https://cdn.jsdelivr.net/gh/Deadboy666/h3adcr-b-modul3s@refs/heads/main/stable-sources.txt"
 	Headcrab_Updater="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab.desktop"
 	Headcrab_Icon="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab.png"
-
+	
     read_os_release(){
         local f
         OS_ID=""
@@ -56,7 +67,6 @@
 	whatarch(){
         local arch
         arch=$(uname -m)
-
         if [ "$arch" = "x86_64" ]; then
             export SLSARCH="x86_64"
         else [ "$arch" = "aarch64" ]
@@ -65,11 +75,27 @@
     }
     whatarch
 
+	checkcompatver() {
+        local arch
+        arch=$(uname -m)
+        if [ "$arch" = "x86_64" ]; then
+            export HeadcrabCompatibleClientVer="$Headcrab_x86_64_Ver"
+        else [ "$arch" = "aarch64" ]
+            export HeadcrabCompatibleClientVer="$Headcrab_Aarch64_Ver"
+        fi
+    }
+    checkcompatver
+	
+	armadacheck(){
+        read_os_release
+        [ "$OS_ID" = "armada" ]
+    }
+	
 	anatasecheck(){
         read_os_release
         [ "$OS_ID" = "anatase" ]
     }
-
+	
     archcheck(){
         read_os_release
         case " $OS_ID $OS_ID_LIKE " in
@@ -84,37 +110,37 @@
             *" debian "*|*" ubuntu "*) return 0 ;;
         esac
         return 1
-        }
+        }   
 
     steamoscheck(){
         read_os_release
         [ "$OS_ID" = "steamos" ]
         }
-
+		
 	voidcheck(){
         read_os_release
         [ "$OS_ID" = "void" ]
         }
-
+	
 	cachyoscheck(){
         read_os_release
         [ "$OS_ID" = "cachyos" ]
         }
-
+		
 	bazzitecheck(){
         read_os_release
         [ "$OS_ID" = "bazzite" ]
         }
-
+    
     flatpakcheck(){
         [ -d "$FlatpakSteamInstallDir" ]
         }
-
+    
     crconfigcheck(){
       whereSLSsteamconfig
         grep -F "DisableCloud: no" config.yaml &> /dev/null
         }
-
+		
 		SetupHeadcrab_Updater(){
 		mkdir -p "$ApplicationDirectory"
 		mkdir -p "$IconDirectory"
@@ -127,7 +153,7 @@
 			echo "Headcrab Updater Now In Your Applications Menu"
 			echo "Can Open Up Headcrab Updater To Update To Latest Version."
 	}
-
+        
     SteamOSClientCheck(){
         if [ -f "steam_client_steamdeck_stable_steamrt64.manifest" ]; then
             versionnumber=$(grep '"version"' steam_client_steamdeck_stable_steamrt64.manifest | awk -F'"' '{print $4}')
@@ -141,7 +167,7 @@
         fi
             echo "SteamClientType: SteamOS"
         }
-
+		
 	BazziteClientCheck(){
         if [ -f "steam_client_steamdeck_stable_steamrt64.manifest" ]; then
             versionnumber=$(grep '"version"' steam_client_steamdeck_stable_steamrt64.manifest | awk -F'"' '{print $4}')
@@ -158,7 +184,7 @@
         fi
             echo "SteamClientType: Bazzite"
         }
-
+		
 		AnataseClientCheck(){
         if [ -f "steam_client_steamdeck_stable_steamrt64.manifest" ]; then
             versionnumber=$(grep '"version"' steam_client_steamdeck_stable_steamrt64.manifest | awk -F'"' '{print $4}')
@@ -181,7 +207,7 @@
         fi
         echo "SteamClientType: Anatase"
     }
-
+	
 	CachyClientCheck(){
         if [ -f "steam_client_steamdeck_stable_steamrt64.manifest" ]; then
             versionnumber=$(grep '"version"' steam_client_steamdeck_stable_steamrt64.manifest | awk -F'"' '{print $4}')
@@ -209,6 +235,17 @@
         fi
             echo "SteamClientType: Flatpak"
         }
+	
+	ArmadaClientCheck(){
+        if [ -f "steam_client_steamdeck_stable_linuxarm64.manifest" ]; then
+            versionnumber=$(grep '"version"' steam_client_steamdeck_stable_linuxarm64.manifest | awk -F'"' '{print $4}')
+            echo "SteamClientChannel: Stable"
+        else
+            versionnumber=$(grep '"version"' steam_client_steamdeck_publicbeta_linuxarm64.manifest | awk -F'"' '{print $4}')
+            echo "SteamClientChannel: Beta"
+        fi
+            echo "SteamClientType: ArmadaOS"
+        }
 
     NativeClientCheck(){
         if [ -f "steam_client_steamrt64.manifest" ]; then
@@ -220,7 +257,7 @@
         fi
             echo "SteamClientType: Native"
         }
-
+		
 	VoidClientCheck(){
         if [ -f "steam_client_steamrt64.manifest" ]; then
             versionnumber=$(grep '"version"' steam_client_steamrt64.manifest | awk -F'"' '{print $4}')
@@ -231,7 +268,7 @@
         fi
             echo "SteamClientType: Void"
         }
-
+		
     CheckClientInfo(){
         echo "SteamClientInfo:"
         wheresteampackage
@@ -241,6 +278,8 @@
             BazziteClientCheck
 		elif anatasecheck; then
             AnataseClientCheck
+        elif armadacheck; then
+            ArmadaClientCheck
 		elif cachyoscheck; then
 			CachyClientCheck
 		elif voidcheck; then
@@ -252,7 +291,7 @@
         fi
             echo "SteamClientVersion: $versionnumber"
             }
-
+    
     CheckHeadcrabCompatibility(){
             echo "=================================================="
         CheckClientInfo
@@ -276,7 +315,7 @@
         DisableSLSsteamPath
         }
 
-    InstallDebianDeps() {
+    InstallDebianDeps() {	    
 	    if debiancheck; then
 
 		if apt-cache search --names-only '^libcurl4t64$' | grep -q "libcurl4t64"; then
@@ -305,7 +344,7 @@
 
         fi
 	    }
-
+		
 		InstallVoidDeps(){
         if voidcheck; then
             if ! command -v xbps-install >/dev/null 2>&1; then
@@ -371,18 +410,18 @@
             echo "Void dependencies installed successfully"
         fi
     }
-
+	
 	InstallArchDeps(){
 		if archcheck; then
 		 local packages=("wget" "curl" "grep" "awk" "sed" "7zip")
 	    local to_install=()
-
+	
 	    for pkg in "${packages[@]}"; do
 	        if ! pacman -Qs "$pkg" &>/dev/null; then
 	            to_install+=("$pkg")
 	        fi
 	    done
-
+	
 	    if [ ${#to_install[@]} -eq 0 ]; then
 	        echo "All required packages are already installed."
 	    else
@@ -454,7 +493,7 @@
             echo "Not present: $local_target"
         fi
     }
-
+	
     TrashiteWatMani(){
 		wheresteampackage
 		if [ -f "steam_client_steamdeck_stable_steamrt64.installed" ]; then
@@ -478,7 +517,7 @@
 		fi
 			echo "" &> /dev/null
 		}
-
+	
 	AnataseWatMani(){
         wheresteampackage
         if [ -f "steam_client_steamdeck_stable_steamrt64.installed" ]; then
@@ -490,13 +529,27 @@
         fi
 			echo "" &> /dev/null
         }
-
+		
+	ArmadaWatMani(){
+        wheresteampackage
+        if [ -f "steam_client_steamdeck_stable_linuxarm64.installed" ]; then
+            echo "Headcrab Downloading Armada Client Manifest"
+            wget -O steam_client_steamdeck_stable_linuxarm64.manifest "$Aarch64ClientManifest" &> /dev/null
+        else
+            echo "Headcrab Downloading Armada Client Manifest"
+            wget -O steam_client_steamdeck_stable_linuxarm64.manifest "$Aarch64ClientManifest" &> /dev/null
+        fi
+			echo "" &> /dev/null
+        }
+		
     DownloadClientManifest(){
 	    if steamoscheck; then
 	        echo "Headcrab Downloading Steamos Client Manifest.."
 	        wget -O steam_client_steamdeck_stable_steamrt64.manifest "$DeckClientManifest" &> /dev/null
 		elif bazzitecheck; then
 			TrashiteWatMani
+        elif armadacheck; then
+            ArmadaWatMani
 		elif anatasecheck; then
             AnataseWatMani
 		elif cachyoscheck; then
@@ -507,57 +560,14 @@
 	    fi
 	        echo "Client Manifest Downloaded"
     }
-
-    download_dgsc(){
-        mkdir -p "$Headcrab_Downgrader_Path"
-        cd "$Headcrab_Downgrader_Path/"
-        if [ -f "$Headcrab_Downgrader_Path/dgsc" ]; then
-            echo "Headcrab_dgsc Downloaded Already."
-        else
-            echo "Downloading Headcrab_dgsc.."
-            wget "$dgsc" &> /dev/null
-            chmod +x dgsc
-        fi
-          echo "" &> /dev/null
-        }
-
-        download_dlm(){
-        mkdir -p "$Headcrab_Downgrader_Path"
-        cd "$Headcrab_Downgrader_Path/"
-        if [ -f "$Headcrab_Downgrader_Path/dlm" ]; then
-            echo "Headcrab_dlm Downloaded Already."
-        else
-            echo "Downloading Headcrab_dlm.."
-            wget "$dlm" &> /dev/null
-            chmod +x dlm
-        fi
-          echo "" &> /dev/null
-        }
-
-        dlm(){
-        download_dlm
-        echo "Running Fetching Client Update Headcrab_dlm.."
-        wheresteampackage
-        "$Headcrab_Downgrader_Path"/dlm --input-file sources.txt --max-concurrent 16
-        echo "Headcrab_dlm Fetched Client Update"
-        }
-
-    dgsc(){
-        download_dgsc
-        echo "Running Headcrab_dgsc.."
-        wheresteampackage
-        "$Headcrab_Downgrader_Path"/dgsc --port 1666 --silent & sleep 1s "$@"
-        }
-
+                 
     prepdowngrade(){
         wheresteamcfg
         wheresteampackage
-        #wget -O sources.txt "$Sources" &> /dev/null
         DownloadClientManifest
-		#dlm
         }
-
-    clientinstall(){
+        
+clientinstall(){
         echo "the headcrab latches on the steam process.."
 		createsteamcfg
         if steamoscheck; then
@@ -577,11 +587,11 @@
             echo "Headcrab Bootstrapping SLSsteam.."
            export_sls wheresteam -exitsteam
         elif flatpakcheck; then
-            echo "Headcrab Bootstrapping SLSsteam.."
+            echo "Headcrab Bootstrapping SLSsteam.."  
 			export_sls wheresteam -clearbeta steam://exit
 		elif voidcheck; then
 			echo "Void Linux"
-			echo "Headcrab Bootstrapping SLSsteam.."
+			echo "Headcrab Bootstrapping SLSsteam.."  
 			export_sls wheresteam -clearbeta -exitsteam
 		else
 			export_sls wheresteam -clearbeta -exitsteam &> /dev/null
@@ -589,15 +599,16 @@
             echo "" &> /dev/null
             }
 
+        
     clientdowngrade(){
         prepdowngrade
         overideupdate
         }
-
+        
     nuketheclient(){
                 killall steam | true
             }
-
+        
     wheresteam(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                 flatpak run com.valvesoftware.Steam "$@" &> /dev/null
@@ -606,7 +617,7 @@
             fi
                 echo "" &> /dev/null
             }
-
+            
     wheresteamdir(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                 mkdir -p "$FlatpakSLSsteamInstallDir"
@@ -620,20 +631,20 @@
             fi
 				echo "" &> /dev/null
             }
-
+            
     wheresteamcfg(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                cd "$FlatpakSteamInstallDir"/
 			   echo "" &> .steam-enable-steamrt64-client
-			   rm .steam-disable-steamrt64-client
+			   rm .steam-disable-steamrt64-client &> /dev/null
         else
                 cd "$SteamInstallDir"/
 				echo "" &> .steam-enable-steamrt64-client
-			   rm .steam-disable-steamrt64-client
+			   rm .steam-disable-steamrt64-client &> /dev/null
             fi
                 echo "" &> /dev/null
             }
-
+			
 	wheresteampackage(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                cd "$FlatpakSteamInstallDir"/package
@@ -765,32 +776,27 @@
             echo "Config Backup: $backup"
         )
     }
-
+            
     overideupdate(){
         echo "the headcrab latches on the steam process.."
-		killall dgsc | true
         if steamoscheck; then
             echo "Steamos Detected"
             createsteamcfg
-            #dgsc
             echo "Headcrab Connecting to The Updater.."
            export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
 		elif bazzitecheck; then
 			echo "Bazzite Detected"
             createsteamcfg
-            #dgsc
             echo "Headcrab Connecting to The Updater.."
            export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
         else
             createsteamcfg
-            #dgsc
             echo "Headcrab Connecting to The Updater.."
             export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
         fi
-            #killall dgsc
             echo "Compatible Update Applied Via Headcrab_dgsc"
             }
-
+            
     checkforsteamcfg(){
     echo "the headcrab approaches.."
     wheresteamcfg
@@ -808,20 +814,34 @@
                 -o /dev/null -w "%{url_effective}" \
                 "https://github.com/AceSLS/SLSsteam/releases/latest" 2>/dev/null)
             TAG="${TAG##*/}"
+            local arch
+            arch=$(uname -m)
+        if [ "$arch" = "x86_64" ]; then
             wget -O SLSsteam-Any.7z \
-                "https://runn.i.ng/AceSLS/SLSsteam/releases/download/$TAG/SLSsteam-$SLSARCH-Any-release.7z" &> /dev/null
+                "https://runn.i.ng/AceSLS/SLSsteam/releases/download/$TAG/SLSsteam-x86_64-Any-release.7z" &> /dev/null
+        else [ "$arch" = "aarch64" ]
+            wget -O SLSsteam-Any.7z \
+                "$Aarch64SLSsteam" &> /dev/null
+        fi   
         }
-
+		
 		downloadnetsock(){
+			local arch
+            arch=$(uname -m)
+		if [ "$arch" = "x86_64" ]; then
             echo "Downloading Latest Netsock Lib.."
             mkdir -p ~/.config/SLSsteam/tools/netsock
             cd ~/.config/SLSsteam/tools/netsock
             wget -O netsock.so \
-                "$netsock" &> /dev/null
+                "$netsockx86_64" &> /dev/null
                 echo "Downloaded Latest Netsock Lib."
 				cd "$SCRIPT_DIR"/
+		else [ "$arch" = "aarch64" ]
+			echo "Skipping Netsock Installation Incompatibile Architecture Detected"
+			cd "$SCRIPT_DIR"/
+		fi
         }
-
+    
     export_sls(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                 copySLSsteam
@@ -862,7 +882,7 @@
         fi
             echo "" &> /dev/null
         }
-
+        
     whereCR_Install(){
        if [ -d "$FlatpakCloudRedirectDir" ]; then
                cd "$FlatpakSteamInstallDir"
@@ -871,7 +891,7 @@
             fi
                 echo "" &> /dev/null
                 }
-
+    
     crinstall(){
       if crconfigcheck; then
         InstallFlatpakDep || return 1
@@ -879,23 +899,21 @@
         whereCR_Install
 		 echo "Installing Cloud Redirect App"
 		    flatpak remote-delete --user cloudredirect --force
-		    flatpak remote-add --user --if-not-exists cloudredirect $cloudredirect
 		    flatpak remote-add --user --if-not-exists flathub $flathub
 		    flatpak --user update --appstream --noninteractive
 		    flatpak install --user flathub org.kde.Platform//6.10 --assumeyes --noninteractive
-		    flatpak install --user --reinstall org.cloudredirect.CloudRedirect --assumeyes --noninteractive
 		    update-desktop-database
-        wget -O cloud_redirect.so "$CloudRedirectLib" &> /dev/null
-		wget -O cloud_redirect_cli "$CloudRedirectCLI" &> /dev/null
-		chmod 777 cloud_redirect_cli
-        echo "Latest Cloud Redirect Library Downloaded"
+        #wget -O cloud_redirect.so "$CloudRedirectLib" &> /dev/null
+		#wget -O cloud_redirect_cli "$CloudRedirectCLI" &> /dev/null
+		#chmod 777 cloud_redirect_cli
+        #echo "Latest Cloud Redirect Library Downloaded"
       else
         echo "User Is Not Using Cloud Redirect Skipping.."
       fi
         echo "" &> /dev/null
         }
-
-
+        
+        
     editconfig(){
         whereSLSsteamconfig
             if steamoscheck; then
@@ -933,11 +951,14 @@ EOF
     patchsteam(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                 patchflatpaksteam
+        elif armadacheck; then
+            patcharmadasteam
         else
                 patchlocalsteam
         fi
         }
 
+        
     checkcrsteam(){
       if crconfigcheck; then
         echo "Fetching Headcrab-CR Client"
@@ -954,7 +975,7 @@ EOF
       fi
         echo "" &> /dev/null
         }
-
+        
     checkcrflatpaksteam(){
       if crconfigcheck; then
         echo "Fetching Headcrab-CR Client"
@@ -971,7 +992,7 @@ EOF
       fi
         echo "" &> /dev/null
         }
-
+        
     patchflatpaksteam(){
         cd "$FlatpakSteamInstallDir/"
         wget -O client.sh "$Headcrab_Client" &> /dev/null
@@ -981,6 +1002,34 @@ EOF
 			chmod +x client.sh
             echo "SLSSteamInstallType: Flatpak"
         }
+	  
+	  patcharmadasteam(){
+        if [-f "~/.config/gamescope-session-plus/sessions.d/steam" ]; then
+            echo "Wrapper Exists Skipping Creation.."
+        else
+        mkdir -p ~/.config/gamescope-session-plus/sessions.d && cat > ~/.config/gamescope-session-plus/sessions.d/steam <<'EOF'
+export LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
+EOF
+        fi
+    mkdir -p ~/.local/bin && cat > ~/.local/bin/steam <<'EOF'
+    #!/usr/bin/bash
+    export 
+    LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
+    exec /usr/libexec/armada/launch-steam --desktop "$@"
+EOF
+    chmod +x ~/.local/bin/steam
+    mkdir -p ~/.local/share/applications && cat > ~/.local/share/applications/steam.desktop <<'EOF'
+    [Desktop Entry]
+    Type=Application
+    Name=Steam
+    Exec=env LD_AUDIT=/var/home/armada/.local/share/SLSsteam/SLSsteam.so /usr/libexec/armada/launch-steam --desktop %U
+    Icon=steam
+    Terminal=false
+    Categories=Game;
+    MimeType=x-scheme-handler/steam;
+    StartupWMClass=steam
+EOF
+    }
 
     patchlocalsteam(){
         cd "$SteamInstallDir/"
@@ -1005,6 +1054,7 @@ EOF
             crinstall
             echo "Checking Conditions.."
             echo "=================================================="
+			echo "HeadcrabClient: $SLSARCH"
             editconfig
             patchsteam
             echo "BlockedClientUpdates: Enabled"
@@ -1013,6 +1063,7 @@ EOF
             }
 
     main(){
+		headcrab_logo
         preinstallchecks
 		SetupHeadcrab_Updater
         checkforsteamcfg
