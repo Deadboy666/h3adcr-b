@@ -13,7 +13,7 @@ Rootless Steam Compatibity Layer for SLSsteam
 EOF
 }                                            
    #Headcrab Compatibile Client Versions
-    Headcrab_x86_64_Ver=1794536281
+    Headcrab_x86_64_Ver=1797451042
     Headcrab_Aarch64_Ver=1792618285
     
     #Paths
