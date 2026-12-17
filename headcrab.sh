@@ -780,16 +780,16 @@ clientinstall(){
             echo "Steamos Detected"
             createsteamcfg
             echo "Headcrab Connecting to The Updater.."
-           export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
+           export_sls wheresteam  -forcesteamupdate -forcepackagedownload  --exitsteam &> /dev/null
 		elif bazzitecheck; then
 			echo "Bazzite Detected"
             createsteamcfg
             echo "Headcrab Connecting to The Updater.."
-           export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
+           export_sls wheresteam  -forcesteamupdate -forcepackagedownload  --exitsteam &> /dev/null
         else
             createsteamcfg
             echo "Headcrab Connecting to The Updater.."
-            export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
+            export_sls wheresteam  -forcesteamupdate -forcepackagedownload  --exitsteam &> /dev/null
         fi
             echo "Compatible Update Applied Via Headcrab_dgsc"
             }
