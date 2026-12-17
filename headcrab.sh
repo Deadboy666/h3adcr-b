@@ -821,7 +821,7 @@ clientinstall(){
                 "https://runn.i.ng/AceSLS/SLSsteam/releases/download/$TAG/SLSsteam-x86_64-Any-release.7z" &> /dev/null
         else [ "$arch" = "aarch64" ]
             wget -O SLSsteam-Any.7z \
-                "$Aarch64SLSsteam" &> /dev/null
+                "https://runn.i.ng/AceSLS/SLSsteam/releases/download/$TAG/SLSsteam-x86_64-Any-release.7z" &> /dev/null
         fi   
         }
 		
