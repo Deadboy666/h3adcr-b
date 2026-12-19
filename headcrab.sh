@@ -144,6 +144,7 @@ EOF
 		else
 			echo "Updating Config"
 			updateSLSsteamConfig "$SCRIPT_DIR/SLSsteam_Download/res/config.yaml"
+		fi
 		}
 
 		SetupHeadcrab_Updater(){
