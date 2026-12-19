@@ -138,14 +138,14 @@ EOF
 
 	existingusercheck(){
 		whereSLSsteamconfig
-		[ ! -f "config.yaml" ]
+		if [ ! -f "config.yaml" ]; then
+			echo "Config Spawing Template to location"
+			cp "$SCRIPT_DIR"/SLSsteam_Download/res/config.yaml config.yaml
+		else
+			echo "Updating Config"
+			updateSLSsteamConfig "$SCRIPT_DIR/SLSsteam_Download/res/config.yaml"
 		}
 
-			
-			
-		
-			
-		
 		SetupHeadcrab_Updater(){
 		mkdir -p "$ApplicationDirectory"
 		mkdir -p "$IconDirectory"
@@ -679,8 +679,6 @@ clientinstall(){
             config_file="$PWD/config.yaml"
 
             if [ ! -f "$config_file" ]; then
-				echo "Spawning SLSsteam Template Config"
-                cp "$latest_config" config.yaml
 				return
             fi
 
@@ -849,8 +847,7 @@ clientinstall(){
 		downloadnetsock
         downloadSLSsteam
          7z x "$SCRIPT_DIR"/SLSsteam_Download/SLSsteam-Any.7z -aoa > /dev/null
-		 
-         updateSLSsteamConfig "$SCRIPT_DIR/SLSsteam_Download/res/config.yaml"
+		 existingusercheck
          mv -f tools "$InstallDir"/tools
          rm -rf res
          rm setup.sh
