@@ -118,7 +118,7 @@ EOF
         }
     
     crconfigcheck(){
-      whereSLSsteamconfig
+      whereSLSsteamconfig || return 1
         grep -F "DisableCloud: no" config.yaml &> /dev/null
         }
 		
@@ -608,15 +608,12 @@ clientinstall(){
             }
 
     whereSLSsteamconfig(){
-        if [ -d "$FlatpakSLSsteamConfigDir" ]; then
-               mkdir -p "$FlatpakSLSsteamConfigDir"
-               cd "$FlatpakSLSsteamConfigDir/"
-        else
-                mkdir -p "$SLSsteamConfigDir"
-                cd "$SLSsteamConfigDir/"
-            fi
-                echo "" &> /dev/null
-            }
+        local config_dir="$SLSsteamConfigDir"
+        if flatpakcheck; then
+            config_dir="$FlatpakSLSsteamConfigDir"
+        fi
+        mkdir -p "$config_dir" && cd "$config_dir"
+    }
 
     updateSLSsteamConfig(){
         (
@@ -627,26 +624,27 @@ clientinstall(){
             local backup
             local suffix=1
 
-            if [ ! -f "$latest_config" ]; then
-                return
+            if [ ! -f "$latest_config" ] || ! grep -q '^DisableFamilyShareLock:' "$latest_config"; then
+                echo "SLSsteam Config Template Is Invalid"
+                return 1
             fi
 
-            whereSLSsteamconfig
+            whereSLSsteamconfig || return 1
             config_file="$PWD/config.yaml"
+            merged_config=$(mktemp "${config_file}.tmp.XXXXXX") || return 1
 
             if [ ! -f "$config_file" ]; then
-                return
+                if ! cp "$latest_config" "$merged_config" ||
+                   ! mv -nT "$merged_config" "$config_file" || [ -e "$merged_config" ]; then
+                    rm -f "$merged_config"
+                    return 1
+                fi
+                echo "SLSsteam Config Created"
+                return 0
             fi
-
-            if ! grep -q '^DisableFamilyShareLock:' "$latest_config"; then
-                echo "SLSsteam Config Template Is Invalid"
-                return
-            fi
-
-            merged_config=$(mktemp "${config_file}.tmp.XXXXXX") || return
 
             if ! awk '
-                NR == FNR {
+                FILENAME == ARGV[1] {
                     if ($0 ~ /^[A-Za-z_][A-Za-z0-9_]*:/) {
                         key = $0
                         sub(/:.*/, "", key)
@@ -859,7 +857,7 @@ clientinstall(){
         
         
     editconfig(){
-        whereSLSsteamconfig
+        whereSLSsteamconfig || return 1
             if steamoscheck; then
 				echo "Steamos Detected Enabled Safemode"
 				sed -i "s/^SafeMode:.*/SafeMode: yes/" config.yaml
