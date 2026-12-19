@@ -140,7 +140,8 @@ EOF
 		whereSLSsteamconfig
 		if [ ! -f "config.yaml" ]; then
 			echo "Config Spawing Template to location"
-			cp "$SCRIPT_DIR"/SLSsteam_Download/res/config.yaml config.yaml
+			whereSLSsteamconfig
+			mv "$SCRIPT_DIR"/SLSsteam_Download/res/config.yaml config.yaml
 		else
 			echo "Updating Config"
 			updateSLSsteamConfig "$SCRIPT_DIR/SLSsteam_Download/res/config.yaml"
