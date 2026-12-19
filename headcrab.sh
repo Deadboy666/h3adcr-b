@@ -31,21 +31,16 @@ EOF
     Headcrab_Downgrader_Path="$HOME/.headcrab"
 	
 	#URL'S
-	Headcrab_Downgrade_URL="http://localhost:1666/"
 	LinuxClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamrt64"
     DeckClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_steamrt64"
 	Aarch64ClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_linuxarm64"
-	Aarch64SLSsteam="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/raw/refs/heads/testing/SLSsteam-AArch64-Any-release.7z"
 	Headcrab_Native="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_native.sh"
     Headcrab_Native_CR="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_native.sh"
 	Headcrab_Flatpak="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_flatpak.sh"
     Headcrab_Flatpak_CR="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_flatpak.sh"
 	Headcrab_Client="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/master/ClientExtracted/steam.sh"
-	CloudRedirectLib="https://runn.i.ng/crghofficial/cloudredirect/releases/download/v2.6.5/cloud_redirect.so"
-	CloudRedirectCLI="https://runn.i.ng/crghofficial/cloudredirect/releases/download/v2.6.5/cloud_redirect_cli"
 	netsockx86_64="https://runn.i.ng/yesyes0649/steamnetsock-patch/releases/download/latest/fix.so" 
 	#netsockaarch64="placeholder" # This will need fixed by the time its merged in main currently netsock is x86_64 so the lib will fail on aarch64 installs
-	cloudredirect="https://runn.i.ng/crghofficial/cloudredirect/blob/gh-pages/cloudredirect.flatpakrepo"
     flathub="https://dl.flathub.org/repo/flathub.flatpakrepo"
     Sources="https://cdn.jsdelivr.net/gh/Deadboy666/h3adcr-b-modul3s@refs/heads/main/stable-sources.txt"
 	Headcrab_Updater="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab.desktop"
@@ -140,18 +135,22 @@ EOF
       whereSLSsteamconfig
         grep -F "DisableCloud: no" config.yaml &> /dev/null
         }
+
+	existingusercheck(){
+		whereSLSsteamconfig
+		[ ! -f "config.yaml" ]
+		}
+
+			
+			
+		
+			
 		
 		SetupHeadcrab_Updater(){
 		mkdir -p "$ApplicationDirectory"
 		mkdir -p "$IconDirectory"
 		cd "$IconDirectory"/
 		wget -O headcrab.png "$Headcrab_Icon" &> /dev/null
-		cd "$ApplicationDirectory"/
-			wget -O headcrab.desktop "$Headcrab_Updater" &> /dev/null
-		    chmod +x headcrab.desktop
-			update-desktop-database "$ApplicationDirectory"
-			echo "Headcrab Updater Now In Your Applications Menu"
-			echo "Can Open Up Headcrab Updater To Update To Latest Version."
 	}
         
     SteamOSClientCheck(){
@@ -621,10 +620,8 @@ clientinstall(){
     wheresteamdir(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                 mkdir -p "$FlatpakSLSsteamInstallDir"
-				mkdir -p "$FlatpakCloudRedirectDir"
                 cp -f "$InstallDir"/SLSsteam.so "$FlatpakSLSsteamInstallDir"/
         else
-                 mkdir -p "$CloudRedirectDir"
 				 mkdir -p "$SLSsteamInstallDir"
                  mkdir -p "$SLSsteamConfigDir"
                  cp -f "$InstallDir"/SLSsteam.so "$SLSsteamInstallDir/"
@@ -635,12 +632,12 @@ clientinstall(){
     wheresteamcfg(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                cd "$FlatpakSteamInstallDir"/
-			   echo "" &> .steam-enable-steamrt64-client
 			   rm .steam-disable-steamrt64-client &> /dev/null
+			   echo "" &> .steam-enable-steamrt64-client
         else
                 cd "$SteamInstallDir"/
-				echo "" &> .steam-enable-steamrt64-client
-			   rm .steam-disable-steamrt64-client &> /dev/null
+				rm .steam-disable-steamrt64-client &> /dev/null
+				echo "" &> .steam-enable-steamrt64-client &> /dev/null
             fi
                 echo "" &> /dev/null
             }
@@ -682,7 +679,9 @@ clientinstall(){
             config_file="$PWD/config.yaml"
 
             if [ ! -f "$config_file" ]; then
-                return
+				echo "Spawning SLSsteam Template Config"
+                cp "$latest_config" config.yaml
+				return
             fi
 
             if ! grep -q '^DisableFamilyShareLock:' "$latest_config"; then
@@ -783,16 +782,16 @@ clientinstall(){
             echo "Steamos Detected"
             createsteamcfg
             echo "Headcrab Connecting to The Updater.."
-           export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
+            wheresteam  -forcesteamupdate -forcepackagedownload -exitsteam &> /dev/null
 		elif bazzitecheck; then
 			echo "Bazzite Detected"
             createsteamcfg
             echo "Headcrab Connecting to The Updater.."
-           export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
+           wheresteam  -forcesteamupdate -forcepackagedownload -exitsteam &> /dev/null
         else
             createsteamcfg
             echo "Headcrab Connecting to The Updater.."
-            export_sls wheresteam  -forcesteamupdate -forcepackagedownload -overridepackageurl "$Headcrab_Downgrade_URL" -exitsteam &> /dev/null
+            wheresteam  -forcesteamupdate -forcepackagedownload -exitsteam &> /dev/null
         fi
             echo "Compatible Update Applied Via Headcrab_dgsc"
             }
@@ -816,13 +815,8 @@ clientinstall(){
             TAG="${TAG##*/}"
             local arch
             arch=$(uname -m)
-        if [ "$arch" = "x86_64" ]; then
             wget -O SLSsteam-Any.7z \
-                "https://runn.i.ng/AceSLS/SLSsteam/releases/download/$TAG/SLSsteam-x86_64-Any-release.7z" &> /dev/null
-        else [ "$arch" = "aarch64" ]
-            wget -O SLSsteam-Any.7z \
-                "$Aarch64SLSsteam" &> /dev/null
-        fi   
+                "https://runn.i.ng/AceSLS/SLSsteam/releases/download/$TAG/SLSsteam-$SLSARCH-Any-release.7z" &> /dev/null  
         }
 		
 		downloadnetsock(){
@@ -830,8 +824,8 @@ clientinstall(){
             arch=$(uname -m)
 		if [ "$arch" = "x86_64" ]; then
             echo "Downloading Latest Netsock Lib.."
-            mkdir -p ~/.config/SLSsteam/tools/netsock
-            cd ~/.config/SLSsteam/tools/netsock
+            mkdir -p "~/.config/SLSsteam/tools/netsock"
+            cd "~/.config/SLSsteam/tools/netsock"
             wget -O netsock.so \
                 "$netsockx86_64" &> /dev/null
                 echo "Downloaded Latest Netsock Lib."
@@ -844,10 +838,8 @@ clientinstall(){
     
     export_sls(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
-                copySLSsteam
                 LD_AUDIT=$HOME/.var/app/com.valvesoftware.Steam/.local/share/SLSsteam/SLSsteam.so "$@"
         else
-                copySLSsteam
                 LD_AUDIT=$HOME/.local/share/SLSsteam/SLSsteam.so "$@"
         fi
                 echo &> /dev/null
@@ -857,6 +849,7 @@ clientinstall(){
 		downloadnetsock
         downloadSLSsteam
          7z x "$SCRIPT_DIR"/SLSsteam_Download/SLSsteam-Any.7z -aoa > /dev/null
+		 
          updateSLSsteamConfig "$SCRIPT_DIR/SLSsteam_Download/res/config.yaml"
          mv -f tools "$InstallDir"/tools
          rm -rf res
@@ -903,10 +896,6 @@ clientinstall(){
 		    flatpak --user update --appstream --noninteractive
 		    flatpak install --user flathub org.kde.Platform//6.10 --assumeyes --noninteractive
 		    update-desktop-database
-        #wget -O cloud_redirect.so "$CloudRedirectLib" &> /dev/null
-		#wget -O cloud_redirect_cli "$CloudRedirectCLI" &> /dev/null
-		#chmod 777 cloud_redirect_cli
-        #echo "Latest Cloud Redirect Library Downloaded"
       else
         echo "User Is Not Using Cloud Redirect Skipping.."
       fi
