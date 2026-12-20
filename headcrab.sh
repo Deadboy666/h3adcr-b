@@ -586,6 +586,10 @@ clientinstall(){
 			echo "Bazzite Detected"
             echo "Headcrab Bootstrapping SLSsteam.."
            export_sls wheresteam -exitsteam
+		elif armadacheck; then
+			echo "Armada Detected"
+            echo "Headcrab Bootstrapping SLSsteam.."
+           export_sls wheresteam -exitsteam
 		elif anatasecheck; then
             echo "Anatase Detected"
             echo "Headcrab Bootstrapping SLSsteam.."
