@@ -998,7 +998,7 @@ EOF
         }
 	  
 	  patcharmadasteam(){
-        if [-f "~/.config/gamescope-session-plus/sessions.d/steam" ]; then
+        if [ -f "$HOME/.config/gamescope-session-plus/sessions.d/steam" ]; then
             echo "Wrapper Exists Skipping Creation.."
         else
         mkdir -p ~/.config/gamescope-session-plus/sessions.d && cat > ~/.config/gamescope-session-plus/sessions.d/steam <<'EOF'
@@ -1006,22 +1006,21 @@ export LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
 EOF
         fi
     mkdir -p ~/.local/bin && cat > ~/.local/bin/steam <<'EOF'
-    #!/usr/bin/bash
-    export 
-    LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
-    exec /usr/libexec/armada/launch-steam --desktop "$@"
+#!/usr/bin/bash
+export LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
+exec /usr/libexec/armada/launch-steam --desktop "$@"
 EOF
     chmod +x ~/.local/bin/steam
     mkdir -p ~/.local/share/applications && cat > ~/.local/share/applications/steam.desktop <<'EOF'
-    [Desktop Entry]
-    Type=Application
-    Name=Steam
-    Exec=env LD_AUDIT=/var/home/armada/.local/share/SLSsteam/SLSsteam.so /usr/libexec/armada/launch-steam --desktop %U
-    Icon=steam
-    Terminal=false
-    Categories=Game;
-    MimeType=x-scheme-handler/steam;
-    StartupWMClass=steam
+[Desktop Entry]
+Type=Application
+Name=Steam
+Exec=env LD_AUDIT=/var/home/armada/.local/share/SLSsteam/SLSsteam.so /usr/libexec/armada/launch-steam --desktop %U
+Icon=steam
+Terminal=false
+Categories=Game;
+MimeType=x-scheme-handler/steam;
+StartupWMClass=steam
 EOF
     }
 
