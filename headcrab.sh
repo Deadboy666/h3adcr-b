@@ -537,7 +537,19 @@ EOF
         fi
 			echo "" &> /dev/null
         }
-		
+
+    ArmadaClearBeta(){
+        wheresteampackage
+        mv -f beta beta.bak &> /dev/null
+        echo "" &> /dev/null
+    }
+
+    ArmadaRestoreBeta(){
+        wheresteampackage
+        mv -f beta.bak beta &> /dev/null
+        echo "" &> /dev/null
+    }
+
     DownloadClientManifest(){
 	    if steamoscheck; then
 	        echo "Headcrab Downloading Steamos Client Manifest.."
@@ -783,6 +795,13 @@ clientinstall(){
             createsteamcfg
             echo "Headcrab Connecting to The Updater.."
             wheresteam  -forcesteamupdate -forcepackagedownload  -exitsteam &> /dev/null
+        elif armadacheck; then
+            echo "Armada Detected"
+            createsteamcfg
+            ArmadaClearBeta
+            echo "Headcrab Connecting to The Updater.."
+            /usr/libexec/armada/launch-steam -forcesteamupdate -forcepackagedownload  -exitsteam &> /dev/null
+            ArmadaRestoreBeta
         else
             createsteamcfg
             echo "Headcrab Connecting to The Updater.."
