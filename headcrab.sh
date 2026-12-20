@@ -619,7 +619,7 @@ clientinstall(){
         }
         
     nuketheclient(){
-                killall steam | true
+                killall -w steam | true
             }
         
     wheresteam(){
