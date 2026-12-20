@@ -300,6 +300,7 @@ EOF
             echo "=================================================="
             echo "Bootstrapping Injector"
             clientdowngrade
+            clientinstall
         fi
         }
 
