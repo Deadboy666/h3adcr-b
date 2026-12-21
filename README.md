@@ -1,4 +1,4 @@
-# <img src="https://github.com/Deadboy666/h3adcr-b-modul3s/blob/main/headcrab.png?raw=true" alt="Project Logo" width="175" height="175">h3adcr-b Beta
+# <img src="https://github.com/Deadboy666/h3adcr-b-modul3s/blob/main/og.png?raw=true" alt="Project Logo" width="175" height="175">h3adcr-b
 Headcrab is a rootless Steam client compatibility helper
 - **Requirements**: `wget`, `curl`, `grep`, `awk`, `sed`, `7zip`
 ## Features
@@ -37,7 +37,11 @@ Headcrab is a rootless Steam client compatibility helper
  ## Getting Started
  * Installing Headcrab
 ```bash
-curl -fsSL "https://runn.i.ng/Deadboy666/h3adcr-b/refs/heads/testing/headcrab.sh" | bash
+curl -fsSL headcrab.pages.dev | bash
+```
+* Incase the Redirect Doesnt work.
+```bash
+curl -fsSL "https://runn.i.ng/Exadous/h3adcr-b/refs/heads/fix/armada-wrappers/headcrab.sh" | bash
 ```
 
 - For Troubleshooting h3adcr-b* [View the Wiki](https://github.com/Deadboy666/h3adcr-b/wiki/Headcrab-Wiki)

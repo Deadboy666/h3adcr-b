@@ -133,7 +133,7 @@ EOF
         }
     
     crconfigcheck(){
-      whereSLSsteamconfig
+      whereSLSsteamconfig || return 1
         grep -F "DisableCloud: no" config.yaml &> /dev/null
         }
 		
@@ -300,6 +300,7 @@ EOF
             echo "=================================================="
             echo "Bootstrapping Injector"
             clientdowngrade
+            clientinstall
         fi
         }
 
@@ -537,7 +538,19 @@ EOF
         fi
 			echo "" &> /dev/null
         }
-		
+
+    ArmadaClearBeta(){
+        wheresteampackage
+        mv -f beta beta.bak &> /dev/null
+        echo "" &> /dev/null
+    }
+
+    ArmadaRestoreBeta(){
+        wheresteampackage
+        mv -f beta.bak beta &> /dev/null
+        echo "" &> /dev/null
+    }
+
     DownloadClientManifest(){
 	    if steamoscheck; then
 	        echo "Headcrab Downloading Steamos Client Manifest.."
@@ -574,6 +587,10 @@ clientinstall(){
 			echo "Bazzite Detected"
             echo "Headcrab Bootstrapping SLSsteam.."
            export_sls wheresteam -exitsteam
+		elif armadacheck; then
+			echo "Armada Detected"
+            echo "Headcrab Bootstrapping SLSsteam.."
+           export_sls wheresteam -exitsteam
 		elif anatasecheck; then
             echo "Anatase Detected"
             echo "Headcrab Bootstrapping SLSsteam.."
@@ -602,7 +619,7 @@ clientinstall(){
         }
         
     nuketheclient(){
-                killall steam | true
+                killall -w steam | true
             }
         
     wheresteam(){
@@ -651,15 +668,12 @@ clientinstall(){
             }
 
     whereSLSsteamconfig(){
-        if [ -d "$FlatpakSLSsteamConfigDir" ]; then
-               mkdir -p "$FlatpakSLSsteamConfigDir"
-               cd "$FlatpakSLSsteamConfigDir/"
-        else
-                mkdir -p "$SLSsteamConfigDir"
-                cd "$SLSsteamConfigDir/"
-            fi
-                echo "" &> /dev/null
-            }
+        local config_dir="$SLSsteamConfigDir"
+        if flatpakcheck; then
+            config_dir="$FlatpakSLSsteamConfigDir"
+        fi
+        mkdir -p "$config_dir" && cd "$config_dir"
+    }
 
     updateSLSsteamConfig(){
         (
@@ -670,26 +684,27 @@ clientinstall(){
             local backup
             local suffix=1
 
-            if [ ! -f "$latest_config" ]; then
-                return
+            if [ ! -f "$latest_config" ] || ! grep -q '^DisableFamilyShareLock:' "$latest_config"; then
+                echo "SLSsteam Config Template Is Invalid"
+                return 1
             fi
 
-            whereSLSsteamconfig
+            whereSLSsteamconfig || return 1
             config_file="$PWD/config.yaml"
+            merged_config=$(mktemp "${config_file}.tmp.XXXXXX") || return 1
 
             if [ ! -f "$config_file" ]; then
-                return
+                if ! cp "$latest_config" "$merged_config" ||
+                   ! mv -nT "$merged_config" "$config_file" || [ -e "$merged_config" ]; then
+                    rm -f "$merged_config"
+                    return 1
+                fi
+                echo "SLSsteam Config Created"
+                return 0
             fi
-
-            if ! grep -q '^DisableFamilyShareLock:' "$latest_config"; then
-                echo "SLSsteam Config Template Is Invalid"
-                return
-            fi
-
-            merged_config=$(mktemp "${config_file}.tmp.XXXXXX") || return
 
             if ! awk '
-                NR == FNR {
+                FILENAME == ARGV[1] {
                     if ($0 ~ /^[A-Za-z_][A-Za-z0-9_]*:/) {
                         key = $0
                         sub(/:.*/, "", key)
@@ -785,6 +800,13 @@ clientinstall(){
             createsteamcfg
             echo "Headcrab Connecting to The Updater.."
             wheresteam  -forcesteamupdate -forcepackagedownload  -exitsteam &> /dev/null
+        elif armadacheck; then
+            echo "Armada Detected"
+            createsteamcfg
+            ArmadaClearBeta
+            echo "Headcrab Connecting to The Updater.."
+            /usr/libexec/armada/launch-steam -forcesteamupdate -forcepackagedownload  -exitsteam &> /dev/null
+            ArmadaRestoreBeta
         else
             createsteamcfg
             echo "Headcrab Connecting to The Updater.."
@@ -911,7 +933,7 @@ clientinstall(){
         
         
     editconfig(){
-        whereSLSsteamconfig
+        whereSLSsteamconfig || return 1
             if steamoscheck; then
 				echo "Steamos Detected Enabled Safemode"
 				sed -i "s/^SafeMode:.*/SafeMode: yes/" config.yaml
@@ -1000,7 +1022,7 @@ EOF
         }
 	  
 	  patcharmadasteam(){
-        if [-f "~/.config/gamescope-session-plus/sessions.d/steam" ]; then
+        if [ -f "$HOME/.config/gamescope-session-plus/sessions.d/steam" ]; then
             echo "Wrapper Exists Skipping Creation.."
         else
         mkdir -p ~/.config/gamescope-session-plus/sessions.d && cat > ~/.config/gamescope-session-plus/sessions.d/steam <<'EOF'
@@ -1008,22 +1030,21 @@ export LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
 EOF
         fi
     mkdir -p ~/.local/bin && cat > ~/.local/bin/steam <<'EOF'
-    #!/usr/bin/bash
-    export 
-    LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
-    exec /usr/libexec/armada/launch-steam --desktop "$@"
+#!/usr/bin/bash
+export LD_AUDIT="$HOME/.local/share/SLSsteam/SLSsteam.so"
+exec /usr/libexec/armada/launch-steam --desktop "$@"
 EOF
     chmod +x ~/.local/bin/steam
     mkdir -p ~/.local/share/applications && cat > ~/.local/share/applications/steam.desktop <<'EOF'
-    [Desktop Entry]
-    Type=Application
-    Name=Steam
-    Exec=env LD_AUDIT=/var/home/armada/.local/share/SLSsteam/SLSsteam.so /usr/libexec/armada/launch-steam --desktop %U
-    Icon=steam
-    Terminal=false
-    Categories=Game;
-    MimeType=x-scheme-handler/steam;
-    StartupWMClass=steam
+[Desktop Entry]
+Type=Application
+Name=Steam
+Exec=env LD_AUDIT=/var/home/armada/.local/share/SLSsteam/SLSsteam.so /usr/libexec/armada/launch-steam --desktop %U
+Icon=steam
+Terminal=false
+Categories=Game;
+MimeType=x-scheme-handler/steam;
+StartupWMClass=steam
 EOF
     }
 
