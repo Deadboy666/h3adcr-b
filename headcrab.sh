@@ -31,9 +31,6 @@ EOF
     Headcrab_Downgrader_Path="$HOME/.headcrab"
 	
 	#URL'S
-	LinuxClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamrt64"
-    DeckClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_steamrt64"
-	Aarch64ClientManifest="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/headcrab/ClientManifest/steam_client_steamdeck_stable_linuxarm64"
 	Headcrab_Native="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_native.sh"
     Headcrab_Native_CR="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_native.sh"
 	Headcrab_Flatpak="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_flatpak.sh"
@@ -491,54 +488,6 @@ EOF
         fi
     }
 	
-    TrashiteWatMani(){
-		wheresteampackage
-		if [ -f "steam_client_steamdeck_stable_steamrt64.installed" ]; then
-			echo "Headcrab Downloading Bazzite-Deck Client Manifest"
-			wget -O steam_client_steamdeck_stable_steamrt64.manifest "$DeckClientManifest" &> /dev/null
-		else
-			echo "Headcrab Downloading Bazzite-Desktop Client Manifest"
-			wget -O steam_client_steamrt64.manifest "$LinuxClientManifest" &> /dev/null
-		fi
-			echo "" &> /dev/null
-		}
-
-	CachyWatMani(){
-		wheresteampackage
-		if [ -f "steam_client_steamdeck_stable_steamrt64.installed" ]; then
-			echo "Headcrab Downloading CachyOS-Handheld Client Manifest"
-			wget -O steam_client_steamdeck_stable_steamrt64.manifest "$DeckClientManifest" &> /dev/null
-		else
-			echo "Headcrab Downloading CachyOS-Desktop Client Manifest"
-			wget -O steam_client_steamrt64.manifest "$LinuxClientManifest" &> /dev/null
-		fi
-			echo "" &> /dev/null
-		}
-	
-	AnataseWatMani(){
-        wheresteampackage
-        if [ -f "steam_client_steamdeck_stable_steamrt64.installed" ]; then
-            echo "Headcrab Downloading Anatase-Deck Client Manifest"
-            wget -O steam_client_steamdeck_stable_steamrt64.manifest "$DeckClientManifest" &> /dev/null
-        else
-            echo "Headcrab Downloading Anatase Client Manifest"
-            wget -O steam_client_steamrt64.manifest "$LinuxClientManifest" &> /dev/null
-        fi
-			echo "" &> /dev/null
-        }
-		
-	ArmadaWatMani(){
-        wheresteampackage
-        if [ -f "steam_client_steamdeck_stable_linuxarm64.installed" ]; then
-            echo "Headcrab Downloading Armada Client Manifest"
-            wget -O steam_client_steamdeck_stable_linuxarm64.manifest "$Aarch64ClientManifest" &> /dev/null
-        else
-            echo "Headcrab Downloading Armada Client Manifest"
-            wget -O steam_client_steamdeck_stable_linuxarm64.manifest "$Aarch64ClientManifest" &> /dev/null
-        fi
-			echo "" &> /dev/null
-        }
-
     ArmadaClearBeta(){
         wheresteampackage
         mv -f beta beta.bak &> /dev/null
@@ -550,30 +499,10 @@ EOF
         mv -f beta.bak beta &> /dev/null
         echo "" &> /dev/null
     }
-
-    DownloadClientManifest(){
-	    if steamoscheck; then
-	        echo "Headcrab Downloading Steamos Client Manifest.."
-	        wget -O steam_client_steamdeck_stable_steamrt64.manifest "$DeckClientManifest" &> /dev/null
-		elif bazzitecheck; then
-			TrashiteWatMani
-        elif armadacheck; then
-            ArmadaWatMani
-		elif anatasecheck; then
-            AnataseWatMani
-		elif cachyoscheck; then
-			CachyWatMani
-	    else
-	        echo "Headcrab Downloading Linux Client Manifest.."
-	        wget -O steam_client_steamrt64.manifest "$LinuxClientManifest" &> /dev/null
-	    fi
-	        echo "Client Manifest Downloaded"
-    }
                  
     prepdowngrade(){
         wheresteamcfg
         wheresteampackage
-        DownloadClientManifest
         }
         
 clientinstall(){
