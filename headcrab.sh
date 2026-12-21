@@ -230,12 +230,12 @@ EOF
         }
 	
 	ArmadaClientCheck(){
-        if [ -f "steam_client_linuxarm64.manifest" ]; then
-            versionnumber=$(grep '"version"' steam_client_linuxarm64.manifest | awk -F'"' '{print $4}')
-            echo "SteamClientChannel: Stable"
-        else
-            versionnumber=$(grep '"version"' steam_client_steamdeck_publicbeta_linuxarm64.manifest | awk -F'"' '{print $4}')
+        newestclient=$(ls -t steam_client_*linuxarm64.installed 2>/dev/null | head -n1)
+        versionnumber=$(grep '"version"' "${newestclient%.installed}.manifest" | awk -F'"' '{print $4}')
+        if [[ "$newestclient" = *publicbeta* ]]; then
             echo "SteamClientChannel: Beta"
+        else
+            echo "SteamClientChannel: Stable"
         fi
             echo "SteamClientType: ArmadaOS"
         }
