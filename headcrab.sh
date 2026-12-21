@@ -230,8 +230,8 @@ EOF
         }
 	
 	ArmadaClientCheck(){
-        if [ -f "steam_client_steamdeck_stable_linuxarm64.manifest" ]; then
-            versionnumber=$(grep '"version"' steam_client_steamdeck_stable_linuxarm64.manifest | awk -F'"' '{print $4}')
+        if [ -f "steam_client_linuxarm64.manifest" ]; then
+            versionnumber=$(grep '"version"' steam_client_linuxarm64.manifest | awk -F'"' '{print $4}')
             echo "SteamClientChannel: Stable"
         else
             versionnumber=$(grep '"version"' steam_client_steamdeck_publicbeta_linuxarm64.manifest | awk -F'"' '{print $4}')
