@@ -12,8 +12,8 @@ Rootless Steam Compatibity Layer for SLSsteam
 EOF
 }                                            
    #Headcrab Compatibile Client Versions
-    Headcrab_x86_64_Ver=1797451042
-    Headcrab_Aarch64_Ver=1797451042
+    Headcrab_x86_64_Ver=1797911173
+    Headcrab_Aarch64_Ver=1797911173
     
     #Paths
     SCRIPT_DIR="$(dirname "$(realpath "$0")")"
