@@ -20,11 +20,9 @@ EOF
 	ApplicationDirectory="$HOME/.local/share/applications"
 	IconDirectory="$HOME/.local/share/icons/hicolor/48x48/apps"
     SteamInstallDir="$HOME/.steam/steam"
-    FlatpakCloudRedirectDir="$HOME/.var/app/com.valvesoftware.Steam/.local/share/CloudRedirect"
 	FlatpakSteamInstallDir="$HOME/.var/app/com.valvesoftware.Steam/.steam/steam"
     FlatpakSLSsteamInstallDir="$HOME/.var/app/com.valvesoftware.Steam/.local/share/SLSsteam"
     FlatpakSLSsteamConfigDir="$HOME/.var/app/com.valvesoftware.Steam/.config/SLSsteam"
-    CloudRedirectDir="$HOME/.local/share/CloudRedirect"
 	SLSsteamInstallDir="$HOME/.local/share/SLSsteam"
     SLSsteamConfigDir="$HOME/.config/SLSsteam"
     InstallDir="$SCRIPT_DIR/SLSsteam_Download/bin"
@@ -32,15 +30,11 @@ EOF
 	
 	#URL'S
 	Headcrab_Native="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_native.sh"
-    Headcrab_Native_CR="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_native.sh"
 	Headcrab_Flatpak="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab_flatpak.sh"
-    Headcrab_Flatpak_CR="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/cr-test/headcrab_flatpak.sh"
 	Headcrab_Client="https://runn.i.ng/Deadboy666/SteamTracking/refs/heads/master/ClientExtracted/steam.sh"
 	netsockx86_64="https://runn.i.ng/yesyes0649/steamnetsock-patch/releases/download/latest/fix.so" 
 	#netsockaarch64="placeholder" # This will need fixed by the time its merged in main currently netsock is x86_64 so the lib will fail on aarch64 installs
-	cloudredirect="https://runn.i.ng/crghofficial/cloudredirect/blob/gh-pages/cloudredirect.flatpakrepo"
     flathub="https://dl.flathub.org/repo/flathub.flatpakrepo"
-    Sources="https://cdn.jsdelivr.net/gh/Deadboy666/h3adcr-b-modul3s@refs/heads/main/stable-sources.txt"
 	Headcrab_Updater="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab.desktop"
 	Headcrab_Icon="https://runn.i.ng/Deadboy666/h3adcr-b-modul3s/refs/heads/main/headcrab.png"
 	
@@ -128,23 +122,12 @@ EOF
     flatpakcheck(){
         [ -d "$FlatpakSteamInstallDir" ]
         }
-    
-    crconfigcheck(){
-      whereSLSsteamconfig || return 1
-        grep -F "DisableCloud: no" config.yaml &> /dev/null
-        }
-		
+    	
 		SetupHeadcrab_Updater(){
 		mkdir -p "$ApplicationDirectory"
 		mkdir -p "$IconDirectory"
 		cd "$IconDirectory"/
 		wget -O headcrab.png "$Headcrab_Icon" &> /dev/null
-		cd "$ApplicationDirectory"/
-			wget -O headcrab.desktop "$Headcrab_Updater" &> /dev/null
-		    chmod +x headcrab.desktop
-			update-desktop-database "$ApplicationDirectory"
-			echo "Headcrab Updater Now In Your Applications Menu"
-			echo "Can Open Up Headcrab Updater To Update To Latest Version."
 	}
         
     SteamOSClientCheck(){
@@ -425,32 +408,6 @@ EOF
 		fi
 	}
 
-    InstallFlatpakDep(){
-        if command -v flatpak >/dev/null 2>&1; then
-            return 0
-        fi
-
-        echo "Cloud Redirect requires Flatpak. Installing..."
-
-        if archcheck; then
-            sudo pacman -S --needed --noconfirm flatpak
-        elif debiancheck; then
-            sudo apt-get install -y flatpak
-        elif voidcheck; then
-            if [ "$(id -u)" -eq 0 ]; then
-                xbps-install -y flatpak
-            elif command -v sudo >/dev/null 2>&1; then
-                sudo xbps-install -y flatpak
-            else
-                echo "Flatpak is required for Cloud Redirect"
-                return 1
-            fi
-        else
-            echo "Flatpak is required for Cloud Redirect"
-            return 1
-        fi
-    }
-
     RemoveArchPkg(){
         if archcheck; then
         installed_pkgs=$(pacman -Qq | grep -E '^slssteam(-git)?$' || true)
@@ -563,10 +520,8 @@ clientinstall(){
     wheresteamdir(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                 mkdir -p "$FlatpakSLSsteamInstallDir"
-				mkdir -p "$FlatpakCloudRedirectDir"
                 cp -f "$InstallDir"/SLSsteam.so "$FlatpakSLSsteamInstallDir"/
         else
-                 mkdir -p "$CloudRedirectDir"
 				 mkdir -p "$SLSsteamInstallDir"
                  mkdir -p "$SLSsteamConfigDir"
                  cp -f "$InstallDir"/SLSsteam.so "$SLSsteamInstallDir/"
@@ -577,12 +532,14 @@ clientinstall(){
     wheresteamcfg(){
         if [ -d "$FlatpakSteamInstallDir" ]; then
                cd "$FlatpakSteamInstallDir"/
-			   echo "" &> .steam-enable-steamrt64-client
 			   rm .steam-disable-steamrt64-client &> /dev/null
+			   echo "" &> .steam-enable-steamrt64-client
+			   
         else
                 cd "$SteamInstallDir"/
+				rm .steam-disable-steamrt64-client &> /dev/null
 				echo "" &> .steam-enable-steamrt64-client
-			   rm .steam-disable-steamrt64-client &> /dev/null
+			  
             fi
                 echo "" &> /dev/null
             }
@@ -734,7 +691,7 @@ clientinstall(){
             createsteamcfg
             ArmadaClearBeta
             echo "Headcrab Connecting to The Updater.."
-            /usr/libexec/armada/launch-steam -forcesteamupdate -forcepackagedownload  -exitsteam &> /dev/null
+            /usr/libexec/armada/launch-steam -forcesteamupdate -forcepackagedownload -exitsteam &> /dev/null
             ArmadaRestoreBeta
         else
             createsteamcfg
@@ -829,38 +786,7 @@ clientinstall(){
         fi
             echo "" &> /dev/null
         }
-        
-    whereCR_Install(){
-       if [ -d "$FlatpakCloudRedirectDir" ]; then
-               cd "$FlatpakSteamInstallDir"
-        else
-                cd "$CloudRedirectDir"
-            fi
-                echo "" &> /dev/null
-                }
-    
-    crinstall(){
-      if crconfigcheck; then
-        InstallFlatpakDep || return 1
-        echo "Downloading Latest Cloud Redirect Library"
-        whereCR_Install
-		 echo "Installing Cloud Redirect App"
-		    flatpak remote-delete --user cloudredirect --force
-		    flatpak remote-add --user --if-not-exists flathub $flathub
-		    flatpak --user update --appstream --noninteractive
-		    flatpak install --user flathub org.kde.Platform//6.10 --assumeyes --noninteractive
-		    update-desktop-database
-        #wget -O cloud_redirect.so "$CloudRedirectLib" &> /dev/null
-		#wget -O cloud_redirect_cli "$CloudRedirectCLI" &> /dev/null
-		#chmod 777 cloud_redirect_cli
-        #echo "Latest Cloud Redirect Library Downloaded"
-      else
-        echo "User Is Not Using Cloud Redirect Skipping.."
-      fi
-        echo "" &> /dev/null
-        }
-        
-        
+		
     editconfig(){
         whereSLSsteamconfig || return 1
             if steamoscheck; then
@@ -904,47 +830,13 @@ EOF
                 patchlocalsteam
         fi
         }
-
-        
-    checkcrsteam(){
-      if crconfigcheck; then
-        echo "Fetching Headcrab-CR Client"
-        cd "$SteamInstallDir/"
-        rm steam.sh
-        wget -O steam.sh "$Headcrab_Native_CR" &> /dev/null
-        echo "Patched Client With Headcrab-CR"
-      else
-        echo "Fetching Headcrab Client"
-        cd "$SteamInstallDir/"
-        rm steam.sh
-        wget -O steam.sh "$Headcrab_Native" &> /dev/null
-        echo "Patched Client With Headcrab"
-      fi
-        echo "" &> /dev/null
-        }
-        
-    checkcrflatpaksteam(){
-      if crconfigcheck; then
-        echo "Fetching Headcrab-CR Client"
-        cd "$FlatpakSteamInstallDir/"
-        rm steam.sh
-        wget -O steam.sh "$Headcrab_Flatpak_CR" &> /dev/null
-        echo "Patched Client With Headcrab-CR"
-      else
-        echo "Fetching Headcrab Client"
-        cd "$FlatpakSteamInstallDir/"
-        rm steam.sh
-        wget -O steam.sh "$Headcrab_Flatpak" &> /dev/null
-        echo "Patched Client With Headcrab"
-      fi
-        echo "" &> /dev/null
-        }
-        
+    
     patchflatpaksteam(){
         cd "$FlatpakSteamInstallDir/"
         wget -O client.sh "$Headcrab_Client" &> /dev/null
             chmod 777 steam.sh
-            checkcrflatpaksteam
+            rm steam.sh
+			wget -O steam.sh "$Headcrab_Flatpak" &> /dev/null
             chmod 555 steam.sh
 			chmod +x client.sh
             echo "SLSSteamInstallType: Flatpak"
@@ -981,20 +873,12 @@ EOF
         cd "$SteamInstallDir/"
         wget -O client.sh "$Headcrab_Client" &> /dev/null
         chmod 777 steam.sh
-			checkcrsteam
+			rm steam.sh
+			wget -O steam.sh "$Headcrab_Native" &> /dev/null
 			chmod 555 steam.sh
 			chmod +x client.sh
         	echo "SLSsteamInstallType: Native"
         }
-
-    checkcrstatus(){
-        if crconfigcheck; then
-            echo "CloudRedirectStatus: Enabled"
-        else
-            echo "CloudRedirectStatus: Disabled"
-        fi
-            echo "" &> /dev/null
-            }
 
         conditioncheck(){
             crinstall
@@ -1004,7 +888,6 @@ EOF
             editconfig
             patchsteam
             echo "BlockedClientUpdates: Enabled"
-            checkcrstatus
             echo "=================================================="
             }
 
