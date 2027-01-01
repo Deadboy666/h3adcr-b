@@ -3,7 +3,7 @@ Headcrab is a rootless Steam client compatibility helper
 - **Requirements**: `wget`, `curl`, `grep`, `awk`, `sed`, `7zip`
 ## Features
 - Installs the latest SLSsteam release.
-- Overides Steam client updates to maintain compatibility with SLSsteam updates.
+- Overrides Steam client updates to maintain compatibility with SLSsteam updates.
 - Rootless operation* *As Long as The Dependacies Are Met.*
 - Updates Users SLSsteam config.
 ## How it works
